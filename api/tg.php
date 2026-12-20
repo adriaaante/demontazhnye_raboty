@@ -19,11 +19,24 @@ declare(strict_types=1);
  */
 function tg_send(string $botToken, string $chatId, string $text): bool
 {
+    if (tg_muted()) {
+        return true;
+    }
     $r = tg_try_send($botToken, $chatId, $text, 4);
     if ($r !== null) {
         return $r;
     }
     return tg_enqueue($botToken, $chatId, $text);
+}
+
+/**
+ * Выключатель всех сообщений бота: пока рядом лежит файл api/tg-mute, ничего не отправляется
+ * (заявки, Авито, оповещения владельцу) и вызывающий код считает сообщение доставленным.
+ * Заявки при этом по-прежнему пишутся в CRM. Включить обратно — удалить файл и выложить.
+ */
+function tg_muted(): bool
+{
+    return is_file(__DIR__ . '/tg-mute');
 }
 
 /** @return bool|null true — доставлено, false — Telegram отказал, null — не достучались */
@@ -76,6 +89,11 @@ function tg_enqueue(string $botToken, string $chatId, string $text): bool
 /** Досылает очередь (cron раз в минуту): по порядку, до первого недоступного раза. */
 function tg_flush_queue(): void
 {
+    if (tg_muted()) {
+        // то, что успело лечь в очередь до выключения, не досылаем и после включения
+        array_map('unlink', glob(tg_queue_dir() . '/*.json') ?: []);
+        return;
+    }
     foreach (glob(tg_queue_dir() . '/*.json') ?: [] as $file) {
         $m = json_decode((string)@file_get_contents($file), true);
         if (!is_array($m)) {

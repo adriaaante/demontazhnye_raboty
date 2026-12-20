@@ -8,6 +8,8 @@ MIN_RUB="${MIN_RUB:-2000}"
 
 send() {
   if [ "${DRY:-}" = 1 ]; then echo "[DRY] $1"; return; fi
+  # api/tg-mute — общий выключатель сообщений бота
+  if [ -f "$(dirname "$0")/../api/tg-mute" ]; then echo "[выключено] $1"; return; fi
   curl -sS -m 20 "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
     --data-urlencode chat_id="$TG_CHAT_ID" --data-urlencode text="$1" > /dev/null
 }

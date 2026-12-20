@@ -23,6 +23,7 @@ jobs:
           TG_OWNER_CHAT_ID: ${{ secrets.FUTUREFLOW_OWNER_CHAT_ID }}
         run: |
           [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_OWNER_CHAT_ID" ] || exit 0
+          [ ! -f api/tg-mute ] || exit 0   # сообщения бота выключены
           text="⚠️ подноль.рф: проверка сайта нашла сбой
           $(cat problems.txt 2>/dev/null)
           ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

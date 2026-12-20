@@ -12,6 +12,7 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Сверить CRM с Авито
         env:
           TG_BOT_TOKEN: ${{ secrets.PODNOL_TG_BOT_TOKEN }}
@@ -27,6 +28,7 @@ jobs:
           TG_OWNER_CHAT_ID: ${{ secrets.FUTUREFLOW_OWNER_CHAT_ID }}
         run: |
           [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_OWNER_CHAT_ID" ] || exit 0
+          [ ! -f api/tg-mute ] || exit 0   # сообщения бота выключены
           curl -sS -m 20 "https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage" \
             --data-urlencode chat_id="$TG_OWNER_CHAT_ID" \
             --data-urlencode text="⚠️ подноль.рф: CRM не сверилась с Авито — ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > /dev/null
